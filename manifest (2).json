@@ -1,0 +1,25 @@
+{
+  "name": "Cricket Rank League",
+  "short_name": "CRL",
+  "description": "Offline-first CRL cricket league manager with local match records, EXP, rankings, seasons and backups.",
+  "start_url": "./CRL_Complete_Offline.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1020",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

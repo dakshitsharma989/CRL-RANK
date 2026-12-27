@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">\n<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
+<title>Cricket Rank League — CRL Complete Offline Edition</title>
+<style>
+:root{--bg:#0a1020;--panel:#121d31;--panel2:#1a2942;--line:#2b3d5a;--txt:#edf3ff;--muted:#9fb0ca;--gold:#f6c85f;--green:#4bd6a0;--red:#ff737d;--blue:#78aaff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#08101e,#101d32);color:var(--txt);font:15px system-ui,Arial,sans-serif}header{position:sticky;top:0;z-index:5;background:#101827ee;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);padding:14px 16px}header h1{font-size:20px;margin:0}header p{font-size:12px;color:var(--muted);margin:3px 0 0}.wrap{max-width:1100px;margin:auto;padding:12px}.nav{display:flex;gap:7px;overflow:auto;padding:8px 0 12px;scrollbar-width:thin}.nav button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:10px;padding:10px 13px;font-weight:650;white-space:nowrap}.nav button.active,.btn.primary{background:var(--gold);color:#172033;border-color:var(--gold)}button{cursor:pointer}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0}.card h2,.card h3{margin:0 0 10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.stat{font-size:27px;font-weight:850;color:var(--gold)}.muted,small{color:var(--muted)}label{display:block;color:var(--muted);font-size:13px;margin:9px 0 4px}input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:#0b1628;color:var(--txt);font:inherit}textarea{min-height:76px}form .btn{margin-top:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#263954;color:#dce9ff;font-size:12px;margin:2px}.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.danger{color:var(--red)}.success{color:var(--green)}.table{width:100%;border-collapse:collapse;min-width:520px}.table td,.table th{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted)}.scroll{overflow:auto}.note{font-size:12px;color:var(--muted);line-height:1.5}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2b405f;padding:12px 18px;border-radius:12px;z-index:10;display:none;max-width:90%;text-align:center}.btn.dangerbtn{border-color:#78404a;color:#ffb0b5}.btn.small{padding:7px 9px;font-size:12px}.tag{color:var(--gold);font-weight:700}.format{display:flex;gap:8px;align-items:center;margin:7px 0;padding:9px;border:1px solid var(--line);border-radius:9px}.format input{width:auto}.locked{opacity:.7}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0"><h1>🏏 Cricket Rank League <span class="pill">CRL</span></h1><p>CRL offline league manager • Match records • EXP • Rankings • Seasons</p></div></header>
+<div class="wrap">
+<nav class="nav" id="nav">
+<button class="active" data-page="home">Home</button><button data-page="players">Players</button><button data-page="matches">Matches</button><button data-page="score">Score Match</button><button data-page="ranks">Rank Center</button><button data-page="mvp">MVP</button><button data-page="umpire">Umpire</button><button data-page="seasons">Seasons</button><button data-page="tournaments">Tournaments</button><button data-page="records">Records</button><button data-page="career">Career</button><button data-page="challenges">Challenges</button><button data-page="analytics">Analytics</button><button data-page="calendar">Calendar</button><button data-page="public">Public View</button><button data-page="rules">CRL Rules</button><button data-page="backup">Backup</button>
+</nav>
+<main>
+<section id="home" class="page">
+<div class="grid">
+<div class="card"><div class="muted">Registered active players</div><div class="stat" id="statPlayers">0</div></div>
+<div class="card"><div class="muted">Matches saved</div><div class="stat" id="statMatches">0</div></div>
+<div class="card"><div class="muted">Total runs recorded</div><div class="stat" id="statRuns">0</div></div>
+<div class="card"><div class="muted">Current season</div><div class="stat" style="font-size:18px" id="statSeason">No season</div></div>
+</div>
+<div class="card"><h2>Welcome to CRL</h2><p class="muted">Add players, record matches, track separate EXP categories, run tournaments and preserve player career history.</p><div class="row"><button class="btn primary" onclick="go('players')">Manage players</button><button class="btn" onclick="go('score')">Start scoring</button><button class="btn" onclick="go('backup')">Backup data</button></div></div>
+<div class="card"><h3>Admin access</h3><p>Your fixed admin ID is <b class="tag">CRLDAK</b>. Admin PIN is created on first setup. Player IDs only become valid after an admin registers the player.</p><div id="adminStatus" class="muted">Admin locked</div><div class="row"><button class="btn primary" onclick="adminLogin()">Admin login / setup</button><button class="btn" onclick="adminLogout()">Lock admin</button></div></div>
+<div class="card"><h3>Privacy and offline storage</h3><p class="note">Public View hides player names, IDs and personal EXP. Admin-only screens are protected by a local PIN. Data stays in this browser on this device. It does not sync to other phones or publish to the internet. A local PIN is a convenience lock, not server-grade security. Export backups regularly.</p></div>
+</section>
+
+<section id="players" class="page hidden">
+<div class="card"><h2>Player management <span class="pill">Admin only</span></h2><div id="playerLock" class="muted">Unlock admin to add or manage players.</div>
+<form id="playerForm" class="hidden"><label>Player's real name</label><input id="pName" maxlength="40" required placeholder="Enter real name"><label>Player ID (generated from name)</label><input id="pIdPreview" readonly placeholder="CRL + first 3 letters"><button class="btn primary">Register player</button></form>
+<div class="note">No nickname field. ID format is CRL + first three letters of the name, e.g. CRLDAK. No unique numbers. If that ID already exists, the app will reject the duplicate. Only IDs registered by admin are valid.</div></div>
+<div class="card"><h3>Registered players</h3><div id="playerList"></div></div>
+<div class="card"><h3>Player access check</h3><form id="playerCheck"><label>Enter a CRL ID</label><input id="checkId" placeholder="CRLDAK" required><button class="btn">Check registered ID</button></form><div id="checkResult" class="note"></div></div>
+</section>
+
+<section id="matches" class="page hidden">
+<div class="card"><h2>Match center <span class="pill">Admin only</span></h2><div id="matchLock" class="muted">Unlock admin to create or edit matches.</div>
+<form id="matchForm" class="hidden"><label>Match title</label><input id="mTitle" required placeholder="e.g. Sunday CRL Match"><div class="row"><div><label>Date</label><input id="mDate" type="date" required></div><div><label>Format</label><select id="mFormat"><option value="2">1v1</option><option value="3">1v1v1</option><option value="4">1v1v1v1</option><option value="5">5-player free-for-all</option><option value="7">7-player free-for-all</option><option value="team">Team match</option></select></div></div><label>Participants (choose registered players)</label><div id="participantChoices" class="note">Add players first.</div><label>Batting order (participant IDs in order, comma-separated)</label><input id="battingOrder" placeholder="CRLDAK, CRLVIV, CRLJAI"><label>Winner / placement (select winner)</label><select id="mWinner"><option value="">Choose winner</option></select><label>Match result summary (public-safe; do not enter names or IDs)</label><textarea id="mSummary" placeholder="Example: Team A won by 12 runs."></textarea><button class="btn primary">Create match</button></form></div>
+<div class="card"><h3>Saved match history</h3><div id="matchList"></div></div>
+</section>
+
+<section id="score" class="page hidden">
+<div class="card"><h2>Score match & performance entry <span class="pill">Admin only</span></h2><p class="note">Select a saved match, then enter each player's figures. The app saves batting/bowling/fielding stats and creates an EXP ledger entry only for amounts you enter or rules that are confirmed.</p><div id="scoreLock" class="muted">Unlock admin to score matches.</div>
+<div id="scorePanel" class="hidden"><label>Choose match</label><select id="scoreMatch"></select><div id="scoreEditor"></div></div></div>
+<div class="card"><h3>EXP adjustment</h3><form id="expForm" class="hidden"><label>Player</label><select id="expPlayer"></select><div class="row"><div><label>EXP category</label><select id="expType"><option>Batting</option><option>Bowling</option><option>Fielding</option><option>MVP</option><option>Umpire</option><option>Overall Bonus</option></select></div><div><label>Amount (+ or −)</label><input id="expAmount" type="number" step="0.5" required></div></div><label>Reason / match reference</label><input id="expReason" required placeholder="Reason for adjustment"><button class="btn primary">Add EXP transaction</button></form><div id="expLock" class="muted">Admin only.</div></div>
+</section>
+
+<section id="ranks" class="page hidden">
+<div class="card"><h2>Rank center</h2><p class="note">Batting, Bowling, Fielding, MVP, Umpire and Overall ranks are independent. Overall EXP uses the hybrid model: Batting + Bowling + MVP + Overall Bonus. No category is merged into another rank.</p><div id="rankContent"></div></div>
+<div class="card"><h3>Rank protection settings <span class="pill">Admin only</span><p class="note">Rank protection can be toggled for a player/category. It prevents automatic demotion only; negative EXP still appears as Loan EXP. Admin must review and clear any loan.</p><div id="rankProtectionPanel"></div></div><div class="card"><h3>Rank threshold settings <span class="pill">Admin only</span></h3><div id="thresholdLock">Unlock admin to edit thresholds.</div><div id="thresholdEditor" class="hidden"></div></div>
+</section>
+
+<section id="mvp" class="page hidden"><div class="card"><h2>MVP center</h2><p class="note">MVP EXP is separate. Award MVP EXP through the EXP adjustment area with a clear reason. The system keeps MVP history and Hall of Fame records.</p><div id="mvpContent"></div></div><div class="card"><h3>Custom award</h3><form id="awardForm" class="hidden"><label>Player</label><select id="awardPlayer"></select><label>Award title</label><input id="awardTitle" required placeholder="Best Batter / Comeback Award"><label>Season / match</label><input id="awardContext" placeholder="Season or match name"><button class="btn primary">Save award</button></form><div id="awardLock">Admin only.</div><div id="awardList"></div></div></section>
+
+<section id="umpire" class="page hidden"><div class="card"><h2>Umpire center</h2><p class="note">Umpire EXP and rank are separate. Ratings are feedback, not proof of misconduct. Complaints need fair admin review before any penalty is applied.</p><div id="umpireContent"></div></div><div class="card"><h3>Record umpire review <span class="pill">Admin only</span></h3><form id="umpireForm" class="hidden"><label>Umpire player</label><select id="umpPlayer"></select><label>Match</label><select id="umpMatch"></select><div class="row"><div><label>Rating (1–5)</label><select id="umpRating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div><div><label>Umpire EXP (+ / −)</label><input id="umpExp" type="number" step="1" value="0"></div></div><label>Review note</label><textarea id="umpNote"></textarea><button class="btn primary">Save review</button></form><div id="umpLock">Admin only.</div></div></section>
+
+<section id="seasons" class="page hidden"><div class="card"><h2>Seasons <span class="pill">Admin only</span></h2><form id="seasonForm" class="hidden"><label>Season name</label><input id="seasonName" required placeholder="CRL Season 1"><div class="row"><div><label>Start date</label><input id="seasonStart" type="date"></div><div><label>End date</label><input id="seasonEnd" type="date"></div></div><button class="btn primary">Create season</button></form><div id="seasonLock">Unlock admin to manage seasons.</div><div id="seasonContent"></div><p class="note">Monthly season drop/reset date currently recorded as the 10th. Season EXP reset/reward amounts are not automatically applied until the exact reset and reward rules are finalized. Career/all-time history is preserved.</p></div></section>
+
+<section id="tournaments" class="page hidden"><div class="card"><h2>Tournaments <span class="pill">Admin only</span></h2><form id="tournamentForm" class="hidden"><label>Tournament name</label><input id="tName" required><label>Format</label><select id="tFormat"><option>Groups → Semi-finals → Final</option><option>Round robin</option><option>Single elimination</option><option>Double elimination</option></select><label>Teams / participants</label><textarea id="tParticipants" placeholder="One team or player per line"></textarea><button class="btn primary">Create tournament</button></form><div id="tLock">Unlock admin to manage tournaments.</div><div id="tournamentList"></div></div></section>
+
+<section id="records" class="page hidden"><div class="card"><h2>Records & history</h2><div id="recordsContent"></div></div><div class="card"><h3>Head-to-head lookup <span class="pill">Admin only</span></h3><div id="h2hLock">Admin only.</div><div id="h2hPanel" class="hidden"><div class="row"><select id="h2hA"></select><select id="h2hB"></select></div><button class="btn" onclick="showH2H()">Compare</button><div id="h2hResult"></div></div></div></section>
+
+<section id="career" class="page hidden"><div class="card"><h2>Player career mode <span class="pill">Private / admin</span></h2><p class="note">Career timeline includes first match, latest match, EXP transactions, rank changes, awards and season finishes. Names and IDs are not shown in Public View.</p><div id="careerLock">Unlock admin to view private careers.</div><div id="careerPanel" class="hidden"><label>Choose player</label><select id="careerPlayer"></select><div id="careerResult"></div></div></div></section>
+
+
+<section id="challenges" class="page hidden">
+ <div class="card"><h2>🎲 Lucky Player Challenge — 120 challenges</h2><p class="note">A random active player receives a random challenge. Completed challenge: +40 MVP EXP and +40 Batting EXP. Failed challenge: no reward. Each draw is saved in challenge history.</p>
+ <div class="row"><div><label>Challenge category</label><select id="challengeCategory"><option value="any">Any category</option><option>Batting</option><option>Bowling</option><option>Fielding</option><option>All-rounder</option><option>Pressure</option><option>Special Batting</option><option>Special Bowling</option><option>Bonus</option></select></div><div><label>&nbsp;</label><button class="btn primary" onclick="drawChallenge()">Draw Lucky Player</button></div></div>
+ <div id="challengeDraw" class="item">No challenge drawn yet.</div><div class="row"><button class="btn primary" onclick="completeChallenge(true)">Challenge completed (+40/+40)</button><button class="btn dangerbtn" onclick="completeChallenge(false)">Not completed</button></div><div id="challengeHistory"></div>
+ </div>
+ <div class="card"><h3>Achievements & awards</h3><div id="achievementContent"></div></div>
+</section>
+<section id="analytics" class="page hidden">
+ <div class="card"><h2>📊 Player analytics & comparison</h2><p class="note">Admin-only personal stats, form, performance graph, head-to-head and records. No player identity is shown in Public View.</p>
+ <div id="analyticsLock">Unlock admin to view private player analytics.</div><div id="analyticsPanel" class="hidden"><label>Player</label><select id="analyticsPlayer"></select><div id="analyticsResult"></div><hr><label>Compare with</label><select id="analyticsCompare"></select><button class="btn" onclick="comparePlayers()">Compare players</button><div id="compareResult"></div></div></div>
+ <div class="card"><h3>CRL World Records</h3><div id="worldRecords"></div></div>
+</section>
+<section id="calendar" class="page hidden">
+ <div class="card"><h2>🗓️ League calendar</h2><div id="calendarLock">Unlock admin to add league events.</div><form id="calendarForm" class="hidden"><label>Event title</label><input id="calTitle" required><div class="row"><div><label>Date</label><input id="calDate" type="date" required></div><div><label>Type</label><select id="calType"><option>Match</option><option>Tournament</option><option>Season</option><option>Challenge</option><option>Other</option></select></div></div><label>Notes</label><input id="calNote"><button class="btn primary">Add calendar event</button></form><div id="calendarList"></div></div>
+ <div class="card"><h3>Monthly season schedule</h3><p class="note">CRL's remembered season drop date is the 10th of each month. Career EXP remains lifetime; season EXP is tracked separately. The app will not erase career records during a season rollover.</p><div id="seasonSchedule"></div></div>
+</section>
+
+<section id="public" class="page hidden"><div class="card"><h2>Public match records</h2><p class="note">This view hides names, player IDs, individual EXP, private ranks and admin-only information. It can display match dates, formats, scores and anonymized summaries.</p><div id="publicMatches"></div></div><div class="card"><h3>Public league summary</h3><div id="publicSummary"></div></div></section>
+
+<section id="rules" class="page hidden">
+<div class="card"><h3>Placement EXP rules (admin configurable)</h3><p class="note">Confirmed: 1v1 winner +100, loser −100. Other multiplayer placement values have not been confirmed, so they start blank and are not guessed.</p><div id="placementRuleEditor"></div></div>
+<div class="card"><h3>Complete rank ladder thresholds (admin configurable)</h3><p class="note">Only Grand Master 6 thresholds are confirmed: Batting 3000 and Bowling 600. Enter any other thresholds from your official rulebook; the app will not invent them.</p><div id="ladderEditor"></div></div>
+<div class="card"><h2>CRL rules & confirmed system</h2><h3>Player identity</h3><ul><li>Admin ID is permanently <b>CRLDAK</b>.</li><li>Player ID format: CRL + first 3 letters of real name, e.g. CRLVIV.</li><li>No unique numbers and no nickname field.</li><li>An ID is valid only after admin registers that player.</li><li>Duplicate generated IDs are rejected; no suffix is added.</li><li>Deactivated players cannot join new matches; old records remain.</li></ul><h3>Separate EXP & ranks</h3><ul><li>Batting, Bowling, Fielding, MVP and Umpire EXP are separate.</li><li>Overall EXP = Batting + Bowling + MVP + Overall Bonus.</li><li>Placement EXP is separate from performance EXP.</li><li>For 1v1: winner +100 placement EXP; loser −100 placement EXP.</li></ul><h3>Match formats</h3><p>1v1, 1v1v1, 1v1v1v1, 5-player and 7-player formats. Batting order is recorded for each match.</p><h3>Rules awaiting final values</h3><p>Placement EXP for 3/4/5/7 players, fielding EXP amounts, detailed rank ladder thresholds, and season reward/reset details are not guessed by this app. Confirmed batting and bowling formulas are calculated automatically. Admin can configure thresholds; pending EXP formulas are not auto-awarded.</p><h3>Fair play</h3><p>Low umpire rating alone does not establish cheating. Review facts fairly before discipline or EXP penalties.</p></div></section>
+
+<section id="backup" class="page hidden"><div class="card"><h2>Backup & restore</h2><p class="note">Download a JSON backup regularly. Backups include player details, match records, EXP ledger, seasons, tournaments, awards and rules.</p><div class="row"><button class="btn primary" onclick="exportBackup()">Download backup</button><button class="btn" onclick="document.getElementById('importFile').click()">Restore backup</button></div><input id="importFile" type="file" accept="application/json" class="hidden"><div id="backupInfo" class="note"></div></div><div class="card"><h3>Data safety</h3><p class="note">This app stores data locally in the browser on this device. Clearing browser storage or uninstalling may erase data. Backup before changing phones or browsers. Offline-only data does not automatically sync to other phones or create a live public website.</p><button class="btn dangerbtn" onclick="resetAll()">Reset all local CRL data</button></div></section>
+</main>
+<div class="footer">CRL • Offline-first local edition • Keep a backup</div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+const KEY='crl_unified_v2';
+const $=id=>document.getElementById(id);
+const blank=()=>({version:2,adminPin:null,players:[],matches:[],ledger:[],seasons:[],tournaments:[],awards:[],umpireReviews:[],challenges:[],seasonArchives:[],calendarEvents:[],placementRules:{2:[100,-100],3:null,4:null,5:null,7:null},rankLadder:{Bronze:null,Silver:null,Gold:null,Platinum:null,Diamond:null,Heroic:null,'Elite Heroic':null,Master:null,'Elite Master':null,'Grand Master 1':null,'Grand Master 2':null,'Grand Master 3':null,'Grand Master 4':null,'Grand Master 5':null,'Grand Master 6':null},rankProtection:{},teamRecords:[],worldRecords:[],thresholds:{Batting:3000,Bowling:600,Fielding:null,MVP:null,Umpire:null,Overall:null},currentSeason:null});
+let db=load(),admin=false;
+function defaultSeasonRules(){return {placementRules:{2:[100,-100],3:null,4:null,5:null,7:null},rankLadder:{Bronze:null,Silver:null,Gold:null,Platinum:null,Diamond:null,Heroic:null,'Elite Heroic':null,Master:null,'Elite Master':null,'Grand Master 1':null,'Grand Master 2':null,'Grand Master 3':null,'Grand Master 4':null,'Grand Master 5':null,'Grand Master 6':null},thresholds:{Batting:3000,Bowling:600,Fielding:null,MVP:null,Umpire:null,Overall:null}}}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){
+ try{
+  let raw=JSON.parse(localStorage.getItem(KEY)||'{}'),base=blank(),out={...base,...raw};
+  for(let k of ['players','matches','ledger','seasons','tournaments','awards','umpireReviews','challenges','seasonArchives','calendarEvents'])if(!Array.isArray(out[k]))out[k]=[];
+  out.placementRules={...base.placementRules,...(out.placementRules||{})};out.rankLadder={...base.rankLadder,...(out.rankLadder||{})};out.thresholds={...base.thresholds,...(out.thresholds||{})};out.rankProtection=out.rankProtection||{};
+  // Older databases keep their existing current-season settings; future seasons start with a clean ruleset.
+  let current=out.seasons.find(x=>x.id===out.currentSeason);
+  if(current&&!current.rulesSnapshot)current.rulesSnapshot={placementRules:clone(out.placementRules),rankLadder:clone(out.rankLadder),thresholds:clone(out.thresholds)};
+  return out;
+ }catch(e){return blank()}
+}
+function activeRules(){let season=db.seasons.find(x=>x.id===db.currentSeason);return season?.rulesSnapshot||{placementRules:db.placementRules,rankLadder:db.rankLadder,thresholds:db.thresholds}}
+function syncCurrentSeasonRules(){let season=db.seasons.find(x=>x.id===db.currentSeason);if(season)season.rulesSnapshot={placementRules:clone(db.placementRules),rankLadder:clone(db.rankLadder),thresholds:clone(db.thresholds)}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){toast('Save failed: device storage may be full. Export a backup and free storage.');throw e}}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2400)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));render()}
+$('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
+function adminLogin(){if(!db.adminPin){let p=prompt('Create your private admin PIN (4+ digits):');if(!p||p.length<4){toast('PIN must be at least 4 characters');return}db.adminPin=p;admin=true;save();toast('Admin PIN created. You are logged in.');return}let p=prompt('Enter admin PIN for CRLDAK:');if(p===db.adminPin){admin=true;render();toast('Admin unlocked')}else toast('Wrong PIN')}
+function adminLogout(){admin=false;render();toast('Admin locked')}
+function requireAdmin(){if(!admin){toast('Unlock admin first');return false}return true}
+function idFromName(n){let letters=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');return 'CRL'+letters.slice(0,3)}
+$('pName').addEventListener('input',()=>{$('pIdPreview').value=idFromName($('pName').value)});
+$('playerForm').addEventListener('submit',e=>{e.preventDefault();if(!requireAdmin())return;let name=$('pName').value.trim(),id=idFromName(name);if(id.length!==6){toast('Name must contain at least 3 English letters');return}if(id==='CRLDAK'){toast('CRLDAK is reserved for the admin');return}if(db.players.some(p=>p.id===id)){toast(id+' already exists. No unique number will be added.');return}db.players.push({id,name,active:true,created:new Date().toISOString(),stats:{runs:0,wickets:0,balls:0,matches:0}});$('playerForm').reset();$('pIdPreview').value='';save();toast('Registered '+name+' as '+id)});
+$('playerCheck').addEventListener('submit',e=>{e.preventDefault();let id=$('checkId').value.trim().toUpperCase();let p=db.players.find(x=>x.id===id&&x.active);$('checkResult').innerHTML=p?'<span class="success">Valid registered ID.</span>':(id==='CRLDAK'?'<span class="success">Admin ID recognised. Admin PIN is still required.</span>':'<span class="danger">Invalid or inactive ID. Admin must register the player first.</span>')});
+function activePlayers(){return db.players.filter(p=>p.active)}
+function fillSelect(el,players,first='Choose player'){if(!el)return;el.innerHTML='<option value="">'+first+'</option>'+players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.id)})</option>`).join('')}
+function buildParticipants(){let box=$('participantChoices');box.innerHTML=activePlayers().map(p=>`<label class="format"><input type="checkbox" value="${esc(p.id)}" class="partCheck"> ${esc(p.name)} <span class="pill">${esc(p.id)}</span></label>`).join('')||'No active players registered.';document.querySelectorAll('.partCheck').forEach(c=>c.addEventListener('change',updateWinnerOptions))}
+function updateWinnerOptions(){let ids=[...document.querySelectorAll('.partCheck:checked')].map(x=>x.value);$('mWinner').innerHTML='<option value="">Choose winner</option>'+ids.map(id=>{let p=db.players.find(x=>x.id===id);return `<option value="${id}">${esc(p?.name||id)}</option>`}).join('')}
+$('matchForm').addEventListener('submit',e=>{e.preventDefault();if(!requireAdmin())return;let ids=[...document.querySelectorAll('.partCheck:checked')].map(x=>x.value),fmt=$('mFormat').value,expected=fmt==='team'?2:Number(fmt);if(ids.length<2||(fmt!=='team'&&ids.length!==expected)){toast('Select exactly '+(fmt==='team'?'at least 2':expected)+' participants');return}let order=$('battingOrder').value.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);if(order.length&&new Set(order).size!==order.length){toast('Batting order cannot repeat a player.');return}if(order.length&&order.some(x=>!ids.includes(x))){toast('Batting order must contain selected participant IDs only');return}let winner=$('mWinner').value;if(!winner){toast('Choose a winner');return}let season=db.seasons.find(x=>x.id===db.currentSeason),rules=season?.rulesSnapshot||{placementRules:clone(db.placementRules),rankLadder:clone(db.rankLadder),thresholds:clone(db.thresholds)};let placements={};if(ids.length===2){placements[winner]=1;placements[ids.find(x=>x!==winner)]=2}let m={id:'M'+Date.now(),title:$('mTitle').value.trim(),date:$('mDate').value,format:fmt,participants:ids,order,winner,placements,seasonId:db.currentSeason||null,rulesSnapshot:clone(rules),summary:$('mSummary').value.trim(),score:{},status:'Scheduled',created:new Date().toISOString()};db.matches.unshift(m);$('matchForm').reset();save();toast('Match created')});
+function matchFormat(m){return m.format==='team'?'Team match':m.format+' players'}
+function scoreEditor(){
+ let m=db.matches.find(x=>x.id===$('scoreMatch').value);
+ if(!m){$('scoreEditor').innerHTML='Create a match first.';return}
+ const places=[...m.participants].map((id,i)=>{let p=db.players.find(x=>x.id===id);let s=m.score[id]||{};return `<div class="card">
+ <b>${esc(p?.name||id)}</b> <span class="pill">${id}</span>
+ <div class="row"><div><label>Runs</label><input type="number" min="0" id="r_${id}" value="${s.runs||0}"></div><div><label>Balls faced</label><input type="number" min="0" id="bf_${id}" value="${s.ballsFaced||0}"></div><div><label>4s</label><input type="number" min="0" id="f4_${id}" value="${s.fours||0}"></div><div><label>6s</label><input type="number" min="0" id="f6_${id}" value="${s.sixes||0}"></div></div>
+ <div class="row"><div><label>Credited wickets</label><input type="number" min="0" id="w_${id}" value="${s.wickets||0}"><label>Wickets on no-ball (0 EXP)</label><input type="number" min="0" id="wnb_${id}" value="${s.wicketsOnNoBall||0}"></div><div><label>Legal balls bowled</label><input type="number" min="0" id="b_${id}" value="${s.balls||0}"></div><div><label>Wides</label><input type="number" min="0" id="wd_${id}" value="${s.wides||0}"></div><div><label>No-balls</label><input type="number" min="0" id="nb_${id}" value="${s.noballs||0}"></div></div>
+ <div class="row"><div><label>Fielder catches</label><input type="number" min="0" id="fc_${id}" value="${s.fielderCatches||0}"></div><div><label>Fielder run-outs</label><input type="number" min="0" id="fr_${id}" value="${s.fielderRunouts||0}"></div><div><label>Bowler catches</label><input type="number" min="0" id="bc_${id}" value="${s.bowlerCatches||0}"></div><div><label>Bowler run-outs</label><input type="number" min="0" id="br_${id}" value="${s.bowlerRunouts||0}"></div></div>
+ <div class="row"><div><label>Placement (1 = winner)</label><input type="number" min="1" max="${m.participants.length}" id="pl_${id}" value="${m.placements?.[id]||''}" placeholder="Position"></div><div><label>Fair-play points (admin verified)</label><input type="number" id="fp_${id}" value="${s.fairPlay||0}"></div></div>
+ </div>`}).join('');
+ $('scoreEditor').innerHTML=places+
+ `<div class="card"><h3>Ball-by-ball event log</h3><p class="note">Add each delivery as a separate event. Events are stored with the match for replay and audit. This event log is a replay/audit record and does not automatically alter the score fields. Enter final per-player figures above as well. Fielding EXP is not auto-awarded because its official value has not been confirmed.</p>
+ <div class="row"><div><label>Batter</label><select id="ballBatter">${m.participants.map(id=>`<option value="${id}">${esc(db.players.find(p=>p.id===id)?.name||id)}</option>`).join('')}</select></div><div><label>Bowler</label><select id="ballBowler">${m.participants.map(id=>`<option value="${id}">${esc(db.players.find(p=>p.id===id)?.name||id)}</option>`).join('')}</select></div></div>
+ <div class="row"><div><label>Delivery</label><select id="ballType"><option>Legal</option><option>Wide</option><option>No-ball</option><option>Bye</option><option>Leg-bye</option></select></div><div><label>Bat runs</label><input id="ballRuns" type="number" min="0" value="0"></div><div><label>Wicket?</label><select id="ballWicket"><option value="no">No</option><option value="yes">Yes</option></select></div></div>
+ <label>Wicket type / note</label><input id="ballNote" placeholder="Caught, bowled, run out, stumped...">
+ <button class="btn" onclick="addBallEvent('${m.id}')">Add delivery</button> <button class="btn" onclick="undoBallEvent('${m.id}')">Undo last delivery</button>
+ <div id="ballEvents">${renderBallEvents(m)}</div></div>
+ <button class="btn primary" onclick="saveScore('${m.id}')">Save score & calculate confirmed EXP</button>
+ <button class="btn" onclick="verifyMatch('${m.id}')">Verify match scorecard</button>
+ <button class="btn" onclick="finalizeMatch('${m.id}')">Complete match & award placement EXP</button>`;
+}
+function renderBallEvents(m){return (m.ballLog||[]).map((b,i)=>`<div class="item">${i+1}. ${esc(b.batter)} vs ${esc(b.bowler)} — ${esc(b.delivery)} · ${b.runs} run(s) · ${b.wicket?'WICKET':'No wicket'} ${b.note?'· '+esc(b.note):''}</div>`).join('')||'<p class="note">No deliveries recorded.</p>'}
+function addBallEvent(mid){if(!requireAdmin())return;let m=db.matches.find(x=>x.id===mid);m.ballLog=m.ballLog||[];m.ballLog.push({batter:$('ballBatter').value,bowler:$('ballBowler').value,delivery:$('ballType').value,runs:+$('ballRuns').value||0,wicket:$('ballWicket').value==='yes',note:$('ballNote').value.trim(),at:new Date().toISOString()});save();$('scoreMatch').value=mid;scoreEditor();toast('Delivery added to replay log')}
+function undoBallEvent(mid){if(!requireAdmin())return;let m=db.matches.find(x=>x.id===mid);if(m?.ballLog?.length){m.ballLog.pop();save();$('scoreMatch').value=mid;scoreEditor();toast('Last delivery removed')}else toast('No delivery to undo')}
+function verifyMatch(mid){if(!requireAdmin())return;let m=db.matches.find(x=>x.id===mid);if(!m)return;if(!m.score||!m.participants.every(id=>m.score[id])){toast('Save a complete scorecard before verification.');return}m.verified=true;m.verifiedAt=new Date().toISOString();m.status='Verified';save();toast('Scorecard marked verified by admin')}
+function saveScore(mid){
+ if(!requireAdmin())return;
+ let m=db.matches.find(x=>x.id===mid);if(!m)return;
+ const read=(id,key)=>{let el=$(`${key}_${id}`);return el?Number(el.value||0):0};
+ const fields=['r','bf','f4','f6','w','wnb','b','wd','nb','fc','fr','bc','br','fp'];
+ let nextScore={},nextPlaces={};
+ for(const id of m.participants){
+  let vals={};for(const k of fields){vals[k]=read(id,k);if(!Number.isInteger(vals[k])||vals[k]<0){toast('Scores cannot be negative or invalid.');return}}
+  if(vals.f4*4+vals.f6*6>vals.r){toast('Boundary counts cannot exceed total runs for '+id+'.');return}
+  if(vals.f4+vals.f6>vals.bf){toast('4s + 6s cannot exceed balls faced for '+id+'.');return}
+  if(vals.wnb>vals.w){toast('Wickets on no-ball cannot exceed credited wickets.');return}
+  nextScore[id]={runs:vals.r,ballsFaced:vals.bf,fours:vals.f4,sixes:vals.f6,wickets:vals.w,wicketsOnNoBall:vals.wnb,balls:vals.b,wides:vals.wd,noballs:vals.nb,fielderCatches:vals.fc,fielderRunouts:vals.fr,bowlerCatches:vals.bc,bowlerRunouts:vals.br,fairPlay:vals.fp};
+  let pl=read(id,'pl');if(pl>0)nextPlaces[id]=pl;
+ }
+ let entered=Object.values(nextPlaces);
+ if(entered.length && (entered.length!==m.participants.length || new Set(entered).size!==m.participants.length || entered.some(v=>v<1||v>m.participants.length))){
+  toast('Placements must be a complete, unique order from 1 to '+m.participants.length+'.');return;
+ }
+ m.score=nextScore;m.placements=nextPlaces;
+ // Rebuild only this match's automatic EXP entries to avoid duplicate awards.
+ db.ledger=db.ledger.filter(x=>!(x.auto&&x.matchId===mid));
+ for(const id of m.participants){
+  const s=m.score[id],bat=s.runs*0.5;
+  const bowl=s.balls-s.wides*2-s.noballs*2+Math.max(0,s.wickets-s.wicketsOnNoBall)*10;
+  if(bat)db.ledger.push({id:'AUTO'+mid+id+'B',playerId:id,type:'Batting',amount:bat,reason:'CRL batting EXP (0.5 per run)',matchId:mid,auto:true,date:new Date().toISOString(),seasonId:m.seasonId??null});
+  if(bowl)db.ledger.push({id:'AUTO'+mid+id+'W',playerId:id,type:'Bowling',amount:bowl,reason:'CRL bowling EXP (confirmed formula)',matchId:mid,auto:true,date:new Date().toISOString(),seasonId:m.seasonId??null});
+  if(s.fairPlay)db.ledger.push({id:'AUTO'+mid+id+'F',playerId:id,type:'Fair Play',amount:s.fairPlay,reason:'Admin-entered fair-play score',matchId:mid,auto:true,date:new Date().toISOString(),seasonId:m.seasonId??null});
+ }
+ db.players.forEach(p=>{
+  p.stats=db.matches.reduce((a,match)=>{
+   let x=match.score?.[p.id]||{};
+   a.runs+=Number(x.runs)||0;a.wickets+=Number(x.wickets)||0;a.balls+=Number(x.balls)||0;
+   if(match.participants.includes(p.id)&&match.score&&match.score[p.id])a.matches++;
+   return a;
+  },{runs:0,wickets:0,balls:0,matches:0});
+ });
+ m.status='Scored';m.verified=false;m.placementAwarded=false;m.scoreSavedAt=new Date().toISOString();
+ save();toast('Score saved. Confirmed EXP recalculated without duplicates.');
+}
+function finalizeMatch(mid){
+ if(!requireAdmin())return;
+ let m=db.matches.find(x=>x.id===mid);if(!m)return;
+ if(!m.score||!m.participants.every(id=>m.score[id])){toast('Save a complete scorecard for every participant first.');return}
+ const n=m.participants.length;
+ const positions=m.participants.map(id=>Number(m.placements?.[id]||0));
+ if(positions.some(v=>v>0) && (positions.some(v=>!Number.isInteger(v)||v<1||v>n)||new Set(positions).size!==n)){
+  toast('Placements must be unique and complete before awarding placement EXP.');return;
+ }
+ // Remove any earlier placement award for this match before recalculating it.
+ db.ledger=db.ledger.filter(x=>!(x.auto&&x.matchId===mid&&x.type==='Overall Bonus'&&String(x.reason||'').includes('placement EXP')));
+ let rules=m.rulesSnapshot?.placementRules||db.placementRules;
+ let rule=rules?.[n];
+ if(n===2)rule=[100,-100];
+ if(n===2&&!positions.some(v=>v>0)){
+  m.placements={[m.winner]:1};
+  let loser=m.participants.find(id=>id!==m.winner);if(loser)m.placements[loser]=2;
+ }
+ const complete=m.participants.every(id=>Number(m.placements?.[id])>=1&&Number(m.placements?.[id])<=n);
+ if(rule&&rule.length===n&&complete){
+  const ranks=m.participants.map(id=>Number(m.placements[id]));
+  if(new Set(ranks).size!==n){toast('Each player must have a different finishing position.');return}
+  m.participants.forEach(id=>{
+   let amount=Number(rule[Number(m.placements[id])-1]);
+   if(Number.isFinite(amount)&&amount!==0)db.ledger.push({id:'PLACE'+mid+id,playerId:id,type:'Overall Bonus',amount,reason:'Match placement EXP — '+m.title,matchId:mid,auto:true,date:new Date().toISOString(),seasonId:m.seasonId??null});
+  });
+  m.placementAwarded=true;
+ }else{
+  m.placementAwarded=false;
+  if(n>2)toast('Match completed; placement EXP is pending until the official format values and all placements are entered.');
+ }
+ m.status='Completed';m.completedAt=new Date().toISOString();m.verified=true;m.verifiedAt=new Date().toISOString();
+ save();toast(m.placementAwarded?'Match completed; placement EXP awarded.':'Match completed; no unconfirmed placement EXP was invented.');
+}
+$('scoreMatch').addEventListener('change',scoreEditor);
+$('expForm').addEventListener('submit',e=>{e.preventDefault();if(!requireAdmin())return;db.ledger.unshift({id:'E'+Date.now(),playerId:$('expPlayer').value,type:$('expType').value,amount:+$('expAmount').value,reason:$('expReason').value.trim(),date:new Date().toISOString(),seasonId:db.currentSeason||null});$('expForm').reset();save();toast('EXP transaction saved')});
+function total(p,type){return db.ledger.filter(x=>x.playerId===p.id&&x.type===type).reduce((a,x)=>a+x.amount,0)}
+function overall(p){return total(p,'Batting')+total(p,'Bowling')+total(p,'MVP')+total(p,'Overall Bonus')}
+function rankName(type,val){
+ if(val<0)return 'Poor (Loan EXP)';
+ let rules=activeRules(),threshold=rules.thresholds?.[type],ladderRules=rules.rankLadder||db.rankLadder;
+ if(type==='Batting'&&val>=3000)return 'Grand Master 6';
+ if(type==='Bowling'&&val>=600)return 'Grand Master 6';
+ let ladder=Object.entries(ladderRules||{}).filter(([k,v])=>v!==null&&Number(v)>0).sort((a,b)=>Number(a[1])-Number(b[1]));
+ let hit=ladder.filter(([k,v])=>val>=Number(v)).pop();
+ if(hit)return hit[0];
+ if(threshold&&val>=threshold)return 'Grand Master 6';
+ return 'Threshold pending / progressing';
+}
+function renderPlacementRules(){
+ let formats=[3,4,5,7];
+ $('placementRuleEditor').innerHTML=formats.map(n=>`<div class="item"><b>${n}-player match</b><label>EXP by finishing position (comma separated, e.g. +100,+50,-25,-50)</label><input id="place_${n}" value="${(db.placementRules[n]||[]).join(',')}" placeholder="Not confirmed — leave blank until decided"></div>`).join('')+'<button class="btn primary" onclick="savePlacementRules()">Save placement rules</button>';
+ $('ladderEditor').innerHTML=Object.entries(db.rankLadder||{}).map(([k,v])=>`<div class="row"><label>${esc(k)}</label><input type="number" min="0" id="ladder_${k.replace(/[^a-z0-9]/gi,'_')}" value="${v??''}" placeholder="Threshold pending"></div>`).join('')+'<button class="btn primary" onclick="saveLadder()">Save rank ladder</button>';
+}
+function savePlacementRules(){if(!requireAdmin())return;[3,4,5,7].forEach(n=>{let raw=$('place_'+n).value.trim();db.placementRules[n]=raw?raw.split(',').map(x=>Number(x.trim())):null;if(db.placementRules[n]&&(db.placementRules[n].length!==n||db.placementRules[n].some(v=>!Number.isFinite(v))||db.placementRules[n][0]<=0||db.placementRules[n].slice(1).some(v=>v>=0))){db.placementRules[n]=null;toast(n+'-player rule must have a positive winner reward and negative rewards for every losing place.')}});syncCurrentSeasonRules();save();toast('Placement rules saved')}
+function saveLadder(){if(!requireAdmin())return;Object.keys(db.rankLadder).forEach(k=>{let el=$('ladder_'+k.replace(/[^a-z0-9]/gi,'_'));let v=el.value.trim();db.rankLadder[k]=v?Number(v):null});syncCurrentSeasonRules();save();toast('Rank ladder thresholds saved')}
+function renderRanks(){if(!admin){$('rankContent').innerHTML='<p class="note">Private admin section. Unlock admin to view player names, EXP and rankings.</p>';return}let rows=activePlayers().map(p=>`<tr><td>${esc(p.name)}</td><td>${total(p,'Batting')}<br><small>${rankName('Batting',total(p,'Batting'))}</small></td><td>${total(p,'Bowling')}<br><small>${rankName('Bowling',total(p,'Bowling'))}</small></td><td>${total(p,'Fielding')}<br><small>${rankName('Fielding',total(p,'Fielding'))}</small></td><td>${total(p,'MVP')}<br><small>${rankName('MVP',total(p,'MVP'))}</small></td><td>${total(p,'Umpire')}<br><small>${rankName('Umpire',total(p,'Umpire'))}</small></td><td><b>${overall(p)}</b><br><small>${rankName('Overall',overall(p))}</small></td></tr>`).join('');$('rankContent').innerHTML=`<div class="scroll"><table class="table"><tr><th>Player</th><th>Batting</th><th>Bowling</th><th>Fielding</th><th>MVP</th><th>Umpire</th><th>Overall</th></tr>${rows||'<tr><td colspan="7">No active players.</td></tr>'}</table></div><p class="note">Overall formula: Batting + Bowling + MVP + Overall Bonus. Umpire and Fielding remain independent. A rank shows “Threshold pending” until its official threshold is configured; known Grand Master 6 targets are Batting 3000 and Bowling 600.</p>`}
+function renderThresholds(){let html=Object.keys(db.thresholds).map(k=>`<div class="row"><label>${k} Grand Master 6 threshold</label><input type="number" min="1" id="th_${k}" value="${db.thresholds[k]??''}" placeholder="Not finalized"></div>`).join('');$('thresholdEditor').innerHTML=html+'<button class="btn primary" onclick="saveThresholds()">Save thresholds</button>'}
+function saveThresholds(){if(!requireAdmin())return;Object.keys(db.thresholds).forEach(k=>{let v=$('th_'+k).value;db.thresholds[k]=v===''?null:+v});syncCurrentSeasonRules();save();toast('Thresholds saved')}
+function renderMvp(){if(!admin){$('mvpContent').innerHTML='<p class="note">Private admin section. Unlock admin to view the MVP leaderboard.</p>';return}let top=[...activePlayers()].sort((a,b)=>total(b,'MVP')-total(a,'MVP'));$('mvpContent').innerHTML='<h3>MVP leaderboard / Hall of Fame</h3>'+top.map((p,i)=>`<div class="item">${i+1}. <b>${esc(p.name)}</b> — ${total(p,'MVP')} MVP EXP</div>`).join('')||'No players yet.'}
+$('awardForm').addEventListener('submit',e=>{e.preventDefault();if(!requireAdmin())return;db.awards.unshift({playerId:$('awardPlayer').value,title:$('awardTitle').value.trim(),context:$('awardContext').value.trim(),date:new Date().toISOString()});save();$('awardForm').reset();toast('Award saved')});
+$('umpireForm').addEventListener('submit',e=>{e.preventDefault();if(!requireAdmin())return;let review={playerId:$('umpPlayer').value,matchId:$('umpMatch').value,rating:+$('umpRating').value,exp:+$('umpExp').value,note:$('umpNote').value,date:new Date().toISOString()};db.umpireReviews.unshift(review);if(review.exp)db.ledger.unshift({id:'E'+Date.now(),playerId:review.playerId,type:'Umpire',amount:review.exp,reason:'Umpire review: '+review.note,date:new Date().toISOString(),seasonId:db.currentSeason||null});save();toast('Umpire review saved')});
+$('seasonForm').addEventListener('submit',e=>{e.preventDefault();if(!requireAdmin())return;let defaults=defaultSeasonRules(),s={id:'S'+Date.now(),name:$('seasonName').value.trim(),start:$('seasonStart').value,end:$('seasonEnd').value,created:new Date().toISOString(),rulesSnapshot:clone(defaults)};db.seasons.unshift(s);db.currentSeason=s.id;db.placementRules=clone(defaults.placementRules);db.rankLadder=clone(defaults.rankLadder);db.thresholds=clone(defaults.thresholds);$('seasonForm').reset();save();toast('New season created with its own fresh ruleset')});
+$('tournamentForm').addEventListener('submit',e=>{e.preventDefault();if(!requireAdmin())return;let parts=$('tParticipants').value.split('\n').map(x=>x.trim()).filter(Boolean);if(parts.length<2){toast('Enter at least two registered player IDs or team names.');return}let ids=parts.map(x=>x.toUpperCase());let allIds=ids.every(x=>db.players.some(p=>p.id===x&&p.active));db.tournaments.unshift({id:'T'+Date.now(),name:$('tName').value,format:$('tFormat').value,participants:allIds?ids:parts,participantType:allIds?'players':'teams',fixtures:[],standings:{},created:new Date().toISOString()});save();$('tournamentForm').reset();toast('Tournament created')});
+
+function generateTournamentFixtures(tid){
+ if(!requireAdmin())return;let t=db.tournaments.find(x=>x.id===tid);if(!t)return;
+ if(t.fixtures?.length&&!confirm('Replace existing fixtures and results?'))return;
+ let list=t.participants.slice(),fx=[];
+ if(t.format.includes('Round robin')||t.format.includes('Groups')){
+  let a=list.slice();if(a.length%2)a.push(null);
+  for(let r=0;r<a.length-1;r++){for(let i=0;i<a.length/2;i++){let x=a[i],y=a[a.length-1-i];if(x&&y)fx.push({id:'F'+fx.length,a:x,b:y,round:'Round '+(r+1),status:'Scheduled',winner:null});}
+   a=[a[0],a[a.length-1],...a.slice(1,-1)];}
+ }else{
+  let a=list.slice();if(a.length%2)a.push('BYE');
+  for(let i=0;i<a.length;i+=2)if(a[i+1]&&a[i+1]!=='BYE')fx.push({id:'F'+fx.length,a:a[i],b:a[i+1],round:'Round 1',status:'Scheduled',winner:null});
+ }
+ t.fixtures=fx;t.standings={};save();toast('Fixtures generated');
+}
+function setTournamentWinner(tid,fid,winner){
+ if(!requireAdmin())return;let t=db.tournaments.find(x=>x.id===tid),f=t?.fixtures?.find(x=>x.id===fid);if(!f)return;
+ if(winner!==f.a&&winner!==f.b)return;
+ f.winner=winner;f.status='Completed';f.completedAt=new Date().toISOString();
+ t.standings=t.standings||{};[f.a,f.b].forEach(x=>t.standings[x]=t.standings[x]||{played:0,wins:0,losses:0,points:0});
+ t.standings[f.a].played++;t.standings[f.b].played++;
+ t.standings[winner].wins++;t.standings[winner].points+=2;t.standings[winner===f.a?f.b:f.a].losses++;
+ save();toast('Tournament result saved');
+}
+function renderTournaments(){
+ $('tournamentList').innerHTML=db.tournaments.map(t=>`<div class="item"><b>${esc(t.name)}</b> · ${esc(t.format)}<br><small>${t.participantType==='players'?'Players':'Teams'}: ${t.participants.map(x=>esc(db.players.find(p=>p.id===x)?.name||x)).join(', ')}</small>
+ <div class="row"><button class="btn small" onclick="generateTournamentFixtures('${t.id}')">Generate / reset fixtures</button></div>
+ ${(t.fixtures||[]).map(f=>`<div class="item">${esc(f.round)}: ${esc(db.players.find(p=>p.id===f.a)?.name||f.a)} vs ${esc(db.players.find(p=>p.id===f.b)?.name||f.b)} · ${esc(f.status)} ${f.winner?'· Winner: '+esc(db.players.find(p=>p.id===f.winner)?.name||f.winner):''}
+ ${f.status!=='Completed'?`<div class="row"><button class="btn small" onclick="setTournamentWinner('${t.id}','${f.id}','${f.a}')">Winner: ${esc(db.players.find(p=>p.id===f.a)?.name||f.a)}</button><button class="btn small" onclick="setTournamentWinner('${t.id}','${f.id}','${f.b}')">Winner: ${esc(db.players.find(p=>p.id===f.b)?.name||f.b)}</button></div>`:''}</div>`).join('')}
+ <p class="note">Completed fixtures: ${(t.fixtures||[]).filter(f=>f.status==='Completed').length} / ${(t.fixtures||[]).length}</p></div>`).join('')||'No tournaments yet.';
+}
+function showH2H(){let a=$('h2hA').value,b=$('h2hB').value;if(!a||!b||a===b){$('h2hResult').textContent='Choose two different players.';return}let ms=db.matches.filter(m=>m.participants.includes(a)&&m.participants.includes(b));let aw=ms.filter(m=>m.winner===a).length,bw=ms.filter(m=>m.winner===b).length;$('h2hResult').innerHTML=`<p>${esc(a)} wins: <b>${aw}</b> • ${esc(b)} wins: <b>${bw}</b> • Matches together: <b>${ms.length}</b></p>`}
+function renderCareer(){let id=$('careerPlayer').value,p=db.players.find(x=>x.id===id);if(!p){$('careerResult').innerHTML='Select a player.';return}let ms=db.matches.filter(m=>m.participants.includes(id));let led=db.ledger.filter(x=>x.playerId===id);let events=[...ms.map(m=>({date:m.date||m.created,text:'Match: '+m.title+' — '+m.status})),...led.map(x=>({date:x.date,text:x.type+' EXP '+(x.amount>0?'+':'')+x.amount+' — '+x.reason})),...db.awards.filter(a=>a.playerId===id).map(a=>({date:a.date,text:'Award: '+a.title}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));$('careerResult').innerHTML=`<h3>${esc(p.name)} (${esc(p.id)})</h3><p>Matches: ${ms.length} • Runs: ${p.stats.runs} • Wickets: ${p.stats.wickets} • Overall EXP: ${overall(p)}</p><h3>Career timeline</h3>${events.map(x=>`<div class="item"><small>${esc(x.date)}</small><br>${esc(x.text)}</div>`).join('')||'No career events yet.'}`}
+function renderRecords(){if(!admin){$('recordsContent').innerHTML='<p class="note">Private admin section. Unlock admin to view player records.</p>';return}let runs=db.players.map(p=>({name:p.name,runs:p.stats.runs,w:p.stats.wickets})).sort((a,b)=>b.runs-a.runs);$('recordsContent').innerHTML='<h3>All-time batting records</h3>'+runs.slice(0,10).map((x,i)=>`<div class="item">${i+1}. ${esc(x.name)} — ${x.runs} runs • ${x.w} wickets</div>`).join('')+'<h3>Recent matches</h3>'+db.matches.slice(0,15).map(m=>`<div class="item"><b>${esc(m.title)}</b> • ${esc(m.date)} • ${esc(matchFormat(m))} • ${esc(m.status)}</div>`).join('')}
+function renderPublic(){$('publicMatches').innerHTML=db.matches.map((m,i)=>`<div class="item"><b>Match ${i+1}</b> • ${esc(m.date)} • ${esc(matchFormat(m))}<br>${esc(m.status)} ${m.summary?'— Match summary hidden in public view':''}<br><small>${m.participants.length} participants · identities hidden</small>${m.score&&Object.keys(m.score).length?'<div class="note">'+m.participants.map(id=>{let s=m.score[id]||{};return 'Participant: '+(s.runs||0)+' runs, '+(s.wickets||0)+' wickets'}).join(' · ')+'</div>':''}</div>`).join('')||'No public match records yet.';$('publicSummary').innerHTML=`Matches: <b>${db.matches.length}</b> • Total runs: <b>${db.players.reduce((a,p)=>a+p.stats.runs,0)}</b> • Registered participants: <b>hidden</b>`}
+
+function renderRankProtection(){
+ if(!$('rankProtectionPanel'))return;
+ if(!admin){$('rankProtectionPanel').textContent='Unlock admin to manage rank protection.';return}
+ $('rankProtectionPanel').innerHTML=activePlayers().map(p=>`<div class="item"><b>${esc(p.name)}</b> ${['Batting','Bowling','Fielding','MVP','Umpire','Overall'].map(c=>`<label><input style="width:auto" type="checkbox" ${db.rankProtection[p.id+'_'+c]?'checked':''} onchange="setRankProtection('${p.id}','${c}',this.checked)"> ${c}</label>`).join('')}</div>`).join('')||'No active players.';
+}
+function setRankProtection(id,cat,on){if(!requireAdmin())return;db.rankProtection[id+'_'+cat]=!!on;localStorage.setItem(KEY,JSON.stringify(db));toast('Rank protection setting saved')}
+
+function render(){let players=activePlayers();$('statPlayers').textContent=players.length;$('statMatches').textContent=db.matches.length;$('statRuns').textContent=db.players.reduce((a,p)=>a+p.stats.runs,0);let s=db.seasons.find(x=>x.id===db.currentSeason);$('statSeason').textContent=s?.name||'No season';$('adminStatus').innerHTML=admin?'<span class="success">Admin unlocked: CRLDAK</span>':'Admin locked';$('playerLock').textContent=admin?'Admin unlocked. Register players below.':'Unlock admin to add or manage players.';$('playerForm').classList.toggle('hidden',!admin);$('matchLock').textContent=admin?'Admin unlocked.':'Unlock admin to create matches.';$('matchForm').classList.toggle('hidden',!admin);$('scoreLock').textContent=admin?'Admin unlocked.':'Unlock admin to score matches.';$('scorePanel').classList.toggle('hidden',!admin);$('expLock').classList.toggle('hidden',admin);$('expForm').classList.toggle('hidden',!admin);$('thresholdLock').classList.toggle('hidden',admin);$('thresholdEditor').classList.toggle('hidden',!admin);$('awardLock').classList.toggle('hidden',admin);$('awardForm').classList.toggle('hidden',!admin);$('umpLock').classList.toggle('hidden',admin);$('umpireForm').classList.toggle('hidden',!admin);$('seasonLock').classList.toggle('hidden',admin);$('seasonForm').classList.toggle('hidden',!admin);$('tLock').classList.toggle('hidden',admin);$('tournamentForm').classList.toggle('hidden',!admin);$('h2hLock').classList.toggle('hidden',admin);$('h2hPanel').classList.toggle('hidden',!admin);$('careerLock').classList.toggle('hidden',admin);$('careerPanel').classList.toggle('hidden',!admin);
+$('playerList').innerHTML=admin?db.players.map(p=>`<div class="item"><b>${esc(p.name)}</b> <span class="pill">${esc(p.id)}</span> <span class="${p.active?'success':'danger'}">${p.active?'Active':'Inactive'}</span><button class="btn small" onclick="togglePlayer('${p.id}')">${p.active?'Deactivate':'Reactivate'}</button></div>`).join('')||'No players registered.':'<span class="muted">Player identities are private. Admin login required.</span>';
+buildParticipants();$('matchList').innerHTML=admin?db.matches.map(m=>`<div class="item"><b>${esc(m.title)}</b> • ${esc(m.date)} • ${esc(matchFormat(m))} <span class="pill">${esc(m.status)}</span><br><small>Participants: ${m.participants.length} · Winner: ${esc(db.players.find(p=>p.id===m.winner)?.name||'')}</small></div>`).join('')||'No matches yet.':'Admin only.';
+$('scoreMatch').innerHTML='<option value="">Choose match</option>'+db.matches.map(m=>`<option value="${m.id}">${esc(m.title)} (${esc(m.date)})</option>`).join('');fillSelect($('expPlayer'),players);fillSelect($('awardPlayer'),players);fillSelect($('umpPlayer'),players);fillSelect($('careerPlayer'),players);fillSelect($('h2hA'),players);fillSelect($('h2hB'),players);$('umpMatch').innerHTML='<option value="">Choose match</option>'+db.matches.map(m=>`<option value="${m.id}">${esc(m.title)}</option>`).join('');
+renderRanks();renderThresholds();renderPlacementRules();renderRankProtection();renderMvp();$('awardList').innerHTML=db.awards.map(a=>`<div class="item">${esc(db.players.find(p=>p.id===a.playerId)?.name||'Player')} — <b>${esc(a.title)}</b> <small>${esc(a.context)}</small></div>`).join('');$('umpireContent').innerHTML=db.umpireReviews.map(r=>`<div class="item">${esc(db.players.find(p=>p.id===r.playerId)?.name||r.playerId)} — ${r.rating}/5 stars · ${r.exp} umpire EXP<br><small>${esc(r.note)}</small></div>`).join('')||'No umpire reviews.';$('seasonContent').innerHTML='<h3>Current season standings</h3>'+renderSeasonStandings()+'<hr>'+db.seasons.map(s=>`<div class="item"><b>${esc(s.name)}</b> • ${esc(s.start||'')} to ${esc(s.end||'')} ${s.id===db.currentSeason?'<span class="pill">Current</span>':''}</div>`).join('')||'No seasons created.';renderTournaments();
+renderRecords();renderPublic();renderChallenges();renderAnalytics();renderCalendar();if(admin){renderCareer();$('thresholdEditor').classList.remove('hidden');$('placementRuleEditor').classList.remove('hidden');$('ladderEditor').classList.remove('hidden')}else{$('placementRuleEditor').innerHTML='Unlock admin to configure placement EXP.';$('ladderEditor').innerHTML='Unlock admin to configure rank thresholds.'} }
+function togglePlayer(id){if(!requireAdmin())return;let p=db.players.find(x=>x.id===id);p.active=!p.active;save();toast(p.active?'Player reactivated':'Player deactivated; history preserved')}
+function exportBackup(){let blob=new Blob([JSON.stringify({...db,backupFormat:'CRL_OFFLINE_BACKUP',backupVersion:3,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='CRL_Backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);$('backupInfo').textContent='Backup exported. Keep it somewhere safe.'}
+$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||!Array.isArray(x.players)||!Array.isArray(x.matches)||!Array.isArray(x.ledger))throw Error('Not a valid CRL backup: required data is missing');if(x.players.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string')||x.matches.some(m=>!m||!Array.isArray(m.participants)))throw Error('Backup contains invalid player or match records');if(!confirm('Restore this backup? Current local data will be replaced.'))return;db={...blank(),...x};for(const k of ['players','matches','ledger','seasons','tournaments','awards','umpireReviews','challenges','seasonArchives','calendarEvents'])if(!Array.isArray(db[k]))db[k]=[];admin=false;save();toast('Backup restored. Log in again.')}catch(err){toast('Could not restore: '+err.message)}e.target.value=''});
+function resetAll(){if(!requireAdmin())return;if(!confirm('Permanently erase all local CRL data from this browser? Export backup first.'))return;localStorage.removeItem(KEY);db=blank();admin=false;render();toast('Local CRL data reset')}
+$('careerPlayer').addEventListener('change',renderCareer);$('analyticsPlayer').addEventListener('change',renderAnalytics);
+$('scoreMatch').addEventListener('change',scoreEditor);
+$('seasonStart').value=new Date().toISOString().slice(0,10);$('mDate').value=new Date().toISOString().slice(0,10);
+
+// 120 Lucky Player challenges: 8 categories × 15 challenges.
+const challengeBank={
+'Batting':['Score 10 runs','Hit two boundaries','Score a six','Score 15 runs without getting out','Hit three singles in a row','Finish with a strike rate above 100','Score the first boundary','Build a 10-run partnership','Score 5 runs in one over','Hit a boundary in the final over','Score 20 runs','Avoid a dot ball for one over','Score a boundary off the first ball','Make a quick 8 runs','Top-score in the match'],
+'Bowling':['Take one wicket','Bowl a maiden over','Concede 5 or fewer in an over','Deliver three dot balls','Take two wickets','Defend 6 runs in an over','Bowl two consecutive dot balls','Take a wicket without a boundary','Finish with best economy','Bowl a wicket maiden','Take a caught-and-bowled wicket','Concede no boundary in an over','Take the first wicket','Take a wicket in the final over','Complete an over without extras'],
+'Fielding':['Take one catch','Complete a run-out','Save a boundary','Take two catches','Make a direct-hit run-out','Stop three boundary attempts','Take a diving catch','Assist a run-out','Hold a pressure catch','Prevent an extra run','Take a catch near the boundary','Complete a clean pickup','Make a key fielding stop','Take the final catch','Record a run-out assist'],
+'All-rounder':['Score 10 and take a wicket','Score 5 and take a catch','Take a wicket and score a boundary','Contribute with bat and ball','Score 8 and bowl an economical over','Take a wicket and complete a run-out','Make a useful contribution in both innings','Score and take a catch','Deliver a key over and score runs','Contribute in three disciplines','Score 15 and bowl a wicket','Make an impact in the chase','Get a batting and bowling milestone','Contribute to a winning result','Earn player-of-match consideration'],
+'Pressure':['Score 6 in the final over','Defend 5 runs in the final over','Take a wicket in a key over','Hit a boundary while chasing','Complete a successful chase','Keep calm after losing a wicket','Score 4 runs from the final two balls','Bowl a dot ball under pressure','Take a catch in a close match','Make a match-saving run-out','Keep required rate under control','Score in a tie situation','Defend a small target','Contribute in a close finish','Help secure a comeback win'],
+'Special Batting':['Hit back-to-back boundaries','Score a six and a four','Score 25 runs','Score 3 boundaries','Score 10 runs in one over','Finish not out','Score a boundary on the first ball faced','Make the highest partnership contribution','Score a quick 12','Hit a six in the final over','Score 2 sixes','Score 5 runs from one delivery sequence','Get a personal best','Score in every over faced','Finish with top strike rate'],
+'Special Bowling':['Take three wickets','Take two wickets in one over','Bowl three consecutive dot balls','Take a wicket with the first ball','Finish with best bowling figures','Bowl two overs with low economy','Take a wicket in the last over','Deliver a wicket maiden','Take a stumping assist','Concede no sixes','Take a key middle-over wicket','Complete an over with no extras','Take back-to-back wickets','Defend a target successfully','Get the most wickets in the match'],
+'Bonus':['Win the toss and win the match','Be named player of the match','Complete a fair-play act','Help a new player understand rules','Achieve a personal record','Win after trailing','Finish a match without a dispute','Show excellent teamwork','Get selected for a season award','Take part in a CRL tournament','Reach a new rank','Complete a weekly challenge','Set a world record','Earn a comeback award','Receive a custom CRL award']
+};
+let activeChallenge=null;
+function drawChallenge(){
+ if(!requireAdmin())return;let ps=activePlayers();if(!ps.length){toast('Register players first');return}
+ let cats=$('challengeCategory').value,keys=Object.keys(challengeBank),cat=cats==='any'?keys[Math.floor(Math.random()*keys.length)]:cats;
+ let list=challengeBank[cat]||challengeBank.Bonus,p=ps[Math.floor(Math.random()*ps.length)],task=list[Math.floor(Math.random()*list.length)];
+ activeChallenge={id:'CH'+Date.now(),playerId:p.id,category:cat,task,status:'Pending',date:new Date().toISOString()};
+ $('challengeDraw').innerHTML=`<b>${esc(p.name)}</b> <span class="pill">${esc(p.id)}</span><br><span class="tag">${esc(cat)}</span><p>${esc(task)}</p><small>Reward if completed: +40 MVP EXP and +40 Batting EXP</small>`;
+}
+function completeChallenge(ok){
+ if(!requireAdmin())return;if(!activeChallenge){toast('Draw a challenge first');return}
+ if(activeChallenge.status!=='Pending'){toast('This challenge is already recorded');return}
+ activeChallenge.status=ok?'Completed':'Failed';activeChallenge.completedAt=new Date().toISOString();db.challenges.unshift(activeChallenge);
+ if(ok){db.ledger.push({id:'CHB'+activeChallenge.id,playerId:activeChallenge.playerId,type:'Batting',amount:40,reason:'Lucky Player Challenge completed',date:new Date().toISOString(),seasonId:db.currentSeason},{id:'CHM'+activeChallenge.id,playerId:activeChallenge.playerId,type:'MVP',amount:40,reason:'Lucky Player Challenge completed',date:new Date().toISOString(),seasonId:db.currentSeason||null})}
+ activeChallenge=null;save();toast(ok?'Challenge complete: +40 Batting and +40 MVP EXP':'Challenge failed: no EXP awarded');
+}
+function renderChallenges(){
+ $('challengeHistory').innerHTML='<h3>Challenge history</h3>'+db.challenges.slice(0,30).map(c=>`<div class="item">${esc(db.players.find(p=>p.id===c.playerId)?.name||'Player')} — ${esc(c.category)}: ${esc(c.task)} <span class="pill">${esc(c.status)}</span></div>`).join('')||'No challenge history.';
+ $('achievementContent').innerHTML=activePlayers().map(p=>{let ms=db.matches.filter(m=>m.participants.includes(p.id)&&m.status==='Completed'),aw=db.awards.filter(a=>a.playerId===p.id);let tags=[];if(ms.length>=1)tags.push('First Match');if(ms.some(m=>m.winner===p.id))tags.push('First Win');if(p.stats.runs>=50)tags.push('50 Career Runs');if(p.stats.runs>=100)tags.push('100 Career Runs');if(p.stats.wickets>=5)tags.push('5 Career Wickets');return `<div class="item"><b>${esc(p.name)}</b> — ${tags.map(esc).join(' · ')||'No milestone yet'} <small>Custom awards: ${aw.length}</small></div>`}).join('')||'No players yet.';
+}
+function comparePlayers(){
+ if(!requireAdmin())return;let a=db.players.find(p=>p.id===$('analyticsPlayer').value),b=db.players.find(p=>p.id===$('analyticsCompare').value);if(!a||!b||a.id===b.id){$('compareResult').textContent='Choose two different players.';return}
+ $('compareResult').innerHTML=`<div class="scroll"><table class="table"><tr><th>Metric</th><th>${esc(a.name)}</th><th>${esc(b.name)}</th></tr><tr><td>Matches</td><td>${a.stats.matches}</td><td>${b.stats.matches}</td></tr><tr><td>Runs</td><td>${a.stats.runs}</td><td>${b.stats.runs}</td></tr><tr><td>Wickets</td><td>${a.stats.wickets}</td><td>${b.stats.wickets}</td></tr><tr><td>Batting EXP</td><td>${total(a,'Batting')}</td><td>${total(b,'Batting')}</td></tr><tr><td>Bowling EXP</td><td>${total(a,'Bowling')}</td><td>${total(b,'Bowling')}</td></tr><tr><td>Overall EXP</td><td>${overall(a)}</td><td>${overall(b)}</td></tr></table></div>`;
+}
+function renderAnalytics(){
+ let lock=$('analyticsLock'),panel=$('analyticsPanel');lock.classList.toggle('hidden',admin);panel.classList.toggle('hidden',!admin);
+ fillSelect($('analyticsPlayer'),activePlayers());fillSelect($('analyticsCompare'),activePlayers());
+ let id=$('analyticsPlayer').value,p=db.players.find(x=>x.id===id);
+ if(p){
+  let ms=db.matches.filter(m=>m.participants.includes(id)).sort((a,b)=>String(b.date).localeCompare(String(a.date))),recent=ms.slice(0,5),runs=recent.map(m=>m.score?.[id]?.runs||0),max=Math.max(1,...runs);
+  $('analyticsResult').innerHTML=`<h3>${esc(p.name)} — Performance Card</h3><p>Matches ${p.stats.matches} · Runs ${p.stats.runs} · Wickets ${p.stats.wickets} · Overall EXP ${overall(p)}</p><h4>Last five matches form</h4>${recent.map((m,i)=>`<div class="item">${esc(m.title)} — ${m.score?.[id]?.runs||0} runs · ${m.score?.[id]?.wickets||0} wickets</div>`).join('')||'No matches yet'}<h4>Recent runs graph</h4>${runs.map((v,i)=>`<div class="row"><small>${i+1}</small><div style="height:12px;background:#263954;border-radius:8px;overflow:hidden"><div style="height:12px;width:${v/max*100}%;background:var(--gold)"></div></div><b>${v}</b></div>`).join('')||'No graph data'}<h4>Personal records</h4><p>Highest match runs: ${Math.max(0,...ms.map(m=>m.score?.[id]?.runs||0))} · Best wickets in a match: ${Math.max(0,...ms.map(m=>m.score?.[id]?.wickets||0))}</p>`;
+ }
+ $('worldRecords').innerHTML=`<div class="item">Most career runs: ${esc([...db.players].sort((a,b)=>b.stats.runs-a.stats.runs)[0]?.name||'—')} (${Math.max(0,...db.players.map(p=>p.stats.runs))})</div><div class="item">Most career wickets: ${esc([...db.players].sort((a,b)=>b.stats.wickets-a.stats.wickets)[0]?.name||'—')} (${Math.max(0,...db.players.map(p=>p.stats.wickets))})</div><div class="item">Most CRL matches: ${esc([...db.players].sort((a,b)=>b.stats.matches-a.stats.matches)[0]?.name||'—')} (${Math.max(0,...db.players.map(p=>p.stats.matches))})</div>`;
+}
+$('calendarForm').addEventListener('submit',e=>{e.preventDefault();if(!requireAdmin())return;db.calendarEvents.unshift({id:'CAL'+Date.now(),title:$('calTitle').value.trim(),date:$('calDate').value,type:$('calType').value,note:$('calNote').value.trim()});save();$('calendarForm').reset();toast('Calendar event saved')});
+function renderCalendar(){
+ $('calendarLock').classList.toggle('hidden',admin);$('calendarForm').classList.toggle('hidden',!admin);
+ $('calendarList').innerHTML=[...db.calendarEvents,...db.matches.map(m=>({title:m.title,date:m.date,type:'Match',note:m.status}))].sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(e=>`<div class="item"><b>${esc(e.date)}</b> · ${esc(e.type)} — ${esc(e.title)} <small>${esc(e.note||'')}</small></div>`).join('')||'No scheduled events.';
+ let d=new Date(),next=new Date(d.getFullYear(),d.getMonth(),10);if(d.getDate()>10)next=new Date(d.getFullYear(),d.getMonth()+1,10);
+ $('seasonSchedule').textContent='Next monthly season drop: '+next.toLocaleDateString();
+}
+function renderSeasonStandings(){
+ let sid=db.currentSeason,overallTypes=['Batting','Bowling','MVP','Overall Bonus'],entries=activePlayers().map(p=>({p,exp:db.ledger.filter(x=>x.playerId===p.id&&x.seasonId===sid&&overallTypes.includes(x.type)).reduce((a,x)=>a+x.amount,0)})).sort((a,b)=>b.exp-a.exp);
+ return entries.map((x,i)=>`<div class="item">${i+1}. ${esc(x.p.name)} — ${x.exp} season EXP</div>`).join('')||'No current season EXP.';
+}
+
+render();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body></html>
