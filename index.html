@@ -122,7 +122,7 @@ function toast(s){$('toast').textContent=s;$('toast').style.display='block';setT
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));render()}
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
-function adminLogin(){if(!db.adminPin){let p=prompt('Create your private admin PIN (4+ digits):');if(!p||p.length<4){toast('PIN must be at least 4 characters');return}db.adminPin=p;admin=true;save();toast('Admin PIN created. You are logged in.');return}let p=prompt('Enter admin PIN for CRLDAK:');if(p===db.adminPin){admin=true;render();toast('Admin unlocked')}else toast('Wrong PIN')}
+function adminLogin(){if(!db.adminPin){let p=prompt('Create your private admin PIN (4+ digits):');if(!p||p.length<4){toast('PIN must be at least 4 characters');return}db.adminPin=p;admin=true;save();toast('Admin PIN created. You are logged in.');return}let p=prompt('Enter admin PIN:');if(p===db.adminPin){admin=true;render();toast('Admin unlocked')}else toast('Wrong PIN')}
 function adminLogout(){admin=false;render();toast('Admin locked')}
 function requireAdmin(){if(!admin){toast('Unlock admin first');return false}return true}
 function idFromName(n){let letters=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');return 'CRL'+letters.slice(0,3)}
